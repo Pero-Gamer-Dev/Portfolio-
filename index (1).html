@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pero | Minecraft Developer</title>
+    <meta name="description" content="Pero - Minecraft plugin and server developer. Skyblock cores, Hypixel-style networks, custom plugins.">
+
+    <link href="https://fonts.googleapis.com/css2?family=VT323&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* === Theme === */
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --card-hover: #2a3b52;
+            --border: #334155;
+            --accent-color: #55ff55;
+            --gold: #ffaa00;
+            --diamond: #55ffff;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --pixel-font: 'VT323', monospace;
+            --main-font: 'Inter', sans-serif;
+            --nav-h: 64px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; scroll-padding-top: var(--nav-h); }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--main-font);
+            line-height: 1.6;
+        }
+
+        h1, h2, h3 {
+            font-family: var(--pixel-font);
+            color: var(--accent-color);
+            letter-spacing: 1px;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        p { font-size: 1.05rem; color: var(--text-muted); margin-bottom: 1rem; }
+        a { text-decoration: none; color: var(--accent-color); transition: color .2s; }
+        a:hover { color: #fff; }
+        button { font-family: inherit; }
+
+        /* === Nav === */
+        nav {
+            position: fixed; top: 0; width: 100%; height: var(--nav-h);
+            background: rgba(15, 23, 42, .95);
+            padding: 0 2rem;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 1000;
+            border-bottom: 2px solid var(--card-bg);
+            backdrop-filter: blur(5px);
+        }
+        .logo { font-family: var(--pixel-font); font-size: 1.8rem; color: var(--accent-color); }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a { font-family: var(--pixel-font); font-size: 1.3rem; color: var(--text-main); }
+        .nav-links a:hover { color: var(--accent-color); }
+        .menu-btn {
+            display: none; background: none; border: 2px solid var(--accent-color);
+            color: var(--accent-color); font-family: var(--pixel-font); font-size: 1.3rem;
+            padding: .1rem .7rem; cursor: pointer;
+        }
+
+        /* === Layout helpers === */
+        .container { max-width: 1100px; margin: 0 auto; padding: 5rem 2rem; }
+        .section-title {
+            font-size: 2.5rem; margin-bottom: 2rem; text-align: center;
+            border-bottom: 2px dashed var(--card-bg); padding-bottom: 1rem;
+        }
+
+        /* === Hero === */
+        #home {
+            min-height: 100vh;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; padding: 6rem 2rem 2rem;
+            background:
+                linear-gradient(rgba(85,255,85,.04) 1px, transparent 1px) 0 0 / 32px 32px,
+                linear-gradient(90deg, rgba(85,255,85,.04) 1px, transparent 1px) 0 0 / 32px 32px,
+                radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+        }
+        #home h1 { font-size: 4.5rem; margin-bottom: .5rem; }
+        #home h2 { font-size: 2rem; color: var(--text-main); margin-bottom: 1.5rem; text-shadow: none; }
+        #home p { font-size: 1.2rem; max-width: 600px; margin-bottom: 2rem; }
+
+        .mc-btn {
+            display: inline-block; padding: .8rem 2rem;
+            font-family: var(--pixel-font); font-size: 1.5rem;
+            background: transparent; color: var(--accent-color);
+            border: 2px solid var(--accent-color); cursor: pointer;
+            box-shadow: 4px 4px 0 #000; transition: all .2s ease;
+        }
+        .mc-btn:hover {
+            background: var(--accent-color); color: var(--bg-color);
+            box-shadow: 2px 2px 0 #000; transform: translate(2px, 2px);
+        }
+
+        /* === About === */
+        .about-content { display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 800px; margin: 0 auto; }
+        .highlight { color: var(--text-main); font-weight: 600; }
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.5rem; width: 100%; margin-top: 3rem;
+        }
+        .stat-box {
+            background: var(--card-bg); padding: 1.5rem 1rem; border-radius: 8px;
+            border-bottom: 4px solid var(--accent-color); transition: transform .3s;
+        }
+        .stat-box:hover { transform: translateY(-5px); }
+        .stat-num { font-family: var(--pixel-font); font-size: 3.5rem; color: var(--accent-color); line-height: 1; text-shadow: 2px 2px 0 #000; }
+        .stat-label { font-size: .95rem; color: var(--text-main); margin-top: .5rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+
+        /* === Skills === */
+        .skills-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; margin-top: 1rem; }
+        .skill-tag {
+            background: var(--card-bg); border-left: 4px solid var(--accent-color);
+            padding: .8rem 1.5rem; font-family: var(--pixel-font); font-size: 1.3rem;
+            border-radius: 4px; transition: transform .3s, background .3s;
+        }
+        .skill-tag:hover { transform: translateY(-5px); background: var(--card-hover); }
+
+        /* === Project filters === */
+        .filters { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; margin-bottom: 2.5rem; }
+        .filter-btn {
+            font-family: var(--pixel-font); font-size: 1.3rem;
+            background: var(--card-bg); color: var(--text-main);
+            border: 2px solid var(--border); padding: .3rem 1.2rem; cursor: pointer;
+            box-shadow: 3px 3px 0 #000; transition: all .15s;
+        }
+        .filter-btn:hover { border-color: var(--accent-color); }
+        .filter-btn.active { background: var(--accent-color); color: var(--bg-color); border-color: var(--accent-color); }
+
+        /* === Project cards === */
+        .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+        .project-card {
+            background: var(--card-bg); padding: 1.8rem; border-radius: 8px;
+            border-top: 4px solid var(--accent);
+            display: flex; flex-direction: column; cursor: pointer;
+            transition: transform .3s, box-shadow .3s;
+            text-align: left; color: inherit; width: 100%;
+        }
+        .project-card:hover, .project-card:focus-visible {
+            transform: translateY(-8px); box-shadow: 0 10px 20px rgba(0,0,0,.5); outline: none;
+        }
+        .project-card h3 { font-size: 1.8rem; margin-bottom: .6rem; color: var(--accent); }
+        .project-card .tagline { font-size: 1rem; flex-grow: 1; }
+        .card-foot { display: flex; justify-content: space-between; align-items: center; margin-top: .5rem; gap: .5rem; flex-wrap: wrap; }
+        .view-more { font-family: var(--pixel-font); font-size: 1.2rem; color: var(--text-main); }
+        .project-card:hover .view-more { color: var(--accent-color); }
+
+        .status {
+            display: inline-block; padding: .2rem .8rem;
+            font-family: var(--pixel-font); font-size: 1.1rem; border-radius: 4px;
+            background: rgba(85,255,85,.1); color: var(--accent-color);
+        }
+        .status.premium { background: rgba(85,255,255,.1); color: var(--diamond); }
+        .status.beta { background: rgba(255,170,0,.1); color: var(--gold); }
+
+        /* === Demo & Test === */
+        .demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; margin-top: 2rem; }
+        .demo-card {
+            background: var(--card-bg); padding: 1.8rem; border-radius: 8px;
+            border-top: 4px solid var(--accent); display: flex; flex-direction: column; gap: .8rem;
+            transition: transform .3s, box-shadow .3s;
+        }
+        .demo-card:hover { transform: translateY(-8px); box-shadow: 0 10px 20px rgba(0,0,0,.5); }
+        .demo-card h3 { font-size: 1.8rem; color: var(--accent); }
+        .demo-card p { flex-grow: 1; margin: 0; font-size: 1rem; }
+        .demo-badge {
+            align-self: flex-start; font-family: var(--pixel-font); font-size: 1.1rem;
+            background: rgba(255,170,0,.1); color: var(--gold); padding: .2rem .8rem; border-radius: 4px;
+        }
+        .demo-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+        .demo-actions .link-btn { flex: 1; min-width: 120px; }
+
+        /* === Contact === */
+        #contact {
+            text-align: center; background: var(--card-bg);
+            border-top: 2px solid #000; border-bottom: 2px solid #000; padding: 1rem 0;
+        }
+        .contact-links { display: flex; justify-content: center; gap: 1.5rem; margin-top: 2rem; flex-wrap: wrap; }
+        .contact-card {
+            background: var(--bg-color); padding: 1.2rem 2rem; border: 2px solid var(--border);
+            border-radius: 8px; font-family: var(--pixel-font); font-size: 1.4rem;
+            color: var(--accent-color); cursor: pointer; transition: border-color .3s;
+        }
+        .contact-card:hover { border-color: var(--accent-color); color: #fff; }
+
+        footer { text-align: center; padding: 2rem; color: var(--text-muted); }
+        footer p { margin-bottom: .3rem; }
+        footer span { color: #ff5555; }
+
+        /* ===============================
+           PROJECT CHANNEL VIEW
+           =============================== */
+        #view-project { display: none; padding-top: var(--nav-h); min-height: 100vh; }
+        body.in-project #view-project { display: block; }
+        body.in-project #view-home { display: none; }
+
+        .channel-layout {
+            display: grid; grid-template-columns: 260px 1fr;
+            max-width: 1300px; margin: 0 auto; min-height: calc(100vh - var(--nav-h));
+        }
+
+        .sidebar {
+            background: #111a2e; border-right: 2px solid var(--card-bg);
+            padding: 1.5rem 1rem; overflow-y: auto;
+            position: sticky; top: var(--nav-h); height: calc(100vh - var(--nav-h));
+        }
+        .sidebar .back {
+            display: block; font-family: var(--pixel-font); font-size: 1.3rem;
+            margin-bottom: 1.2rem; color: var(--text-main);
+        }
+        .sidebar .back:hover { color: var(--accent-color); }
+        .cat-label {
+            font-family: var(--pixel-font); font-size: 1.1rem; color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: 2px; margin: 1.2rem 0 .4rem .5rem;
+        }
+        .channel {
+            display: block; width: 100%; text-align: left;
+            font-family: var(--pixel-font); font-size: 1.35rem;
+            color: var(--text-muted); background: none; border: none;
+            padding: .25rem .6rem; border-radius: 4px; cursor: pointer;
+            border-left: 3px solid transparent;
+        }
+        .channel::before { content: '# '; opacity: .5; }
+        .channel:hover { background: var(--card-bg); color: var(--text-main); }
+        .channel.active { background: var(--card-bg); color: var(--accent-color); border-left-color: var(--accent-color); }
+
+        .channel-main { padding: 2.5rem 3rem 4rem; min-width: 0; }
+        .ch-head { border-bottom: 2px dashed var(--card-bg); padding-bottom: 1.2rem; margin-bottom: 2rem; }
+        .ch-crumb { font-family: var(--pixel-font); font-size: 1.2rem; color: var(--text-muted); }
+        .ch-head h1 { font-size: 3.2rem; color: var(--accent); line-height: 1.1; margin: .2rem 0 .8rem; }
+        .ch-lead { font-size: 1.15rem; color: var(--text-main); margin-bottom: 1rem; }
+
+        .ch-grid { display: grid; grid-template-columns: 1fr 300px; gap: 2rem; }
+        .panel { background: var(--card-bg); border-radius: 8px; padding: 1.5rem; border-top: 4px solid var(--accent); margin-bottom: 1.5rem; }
+        .panel h3 { font-size: 1.7rem; margin-bottom: .8rem; color: var(--accent); }
+        .panel ul { list-style: square inside; color: var(--text-muted); }
+        .panel li { margin-bottom: .45rem; }
+        .panel p:last-child { margin-bottom: 0; }
+
+        .tech-list { display: flex; flex-wrap: wrap; gap: .5rem; }
+        .tech-list span {
+            font-family: var(--pixel-font); font-size: 1.15rem;
+            background: var(--bg-color); border: 1px solid var(--border);
+            padding: .1rem .7rem; border-radius: 4px; color: var(--text-main);
+        }
+        .link-list { display: flex; flex-direction: column; gap: .7rem; }
+        .link-btn {
+            display: block; text-align: center;
+            font-family: var(--pixel-font); font-size: 1.3rem; padding: .5rem 1rem;
+            background: rgba(85,255,85,.1); color: var(--accent-color);
+            border: 1px solid var(--accent-color); border-radius: 4px; transition: all .2s;
+        }
+        .link-btn:hover { background: var(--accent-color); color: var(--bg-color); }
+        .no-links { font-size: .95rem; }
+
+        .ch-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; flex-wrap: wrap; }
+        .ch-nav .mc-btn { font-size: 1.2rem; padding: .5rem 1.2rem; }
+
+        /* === Responsive === */
+        @media (max-width: 900px) {
+            .channel-layout { grid-template-columns: 1fr; }
+            .sidebar { position: static; height: auto; border-right: none; border-bottom: 2px solid var(--card-bg); }
+            .sidebar .channels { display: flex; flex-wrap: wrap; gap: .3rem; }
+            .sidebar .cat-label { width: 100%; margin: .6rem 0 0; }
+            .channel { width: auto; }
+            .channel-main { padding: 1.5rem 1.2rem 3rem; }
+            .ch-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            nav { padding: 0 1rem; }
+            .menu-btn { display: block; }
+            .nav-links {
+                display: none; position: absolute; top: var(--nav-h); left: 0; right: 0;
+                flex-direction: column; gap: 0; background: rgba(15,23,42,.98);
+                border-bottom: 2px solid var(--card-bg);
+            }
+            .nav-links.open { display: flex; }
+            .nav-links a { display: block; padding: .8rem 1.5rem; }
+            #home h1 { font-size: 3rem; }
+            #home h2 { font-size: 1.5rem; }
+            .section-title { font-size: 2rem; }
+            .container { padding: 4rem 1.2rem; }
+            .contact-card { width: 100%; padding: 1rem; font-size: 1.2rem; }
+            .ch-head h1 { font-size: 2.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav>
+        <a class="logo" href="#home">&gt;_ Pero</a>
+        <button class="menu-btn" id="menuBtn" aria-label="Toggle menu" aria-expanded="false">Menu</button>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#skills">Skills</a></li>
+            <li><a href="#projects">Projects</a></li>
+            <li><a href="#demo">Demo &amp; Test</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <!-- ============ HOME VIEW ============ -->
+    <div id="view-home">
+
+        <header id="home">
+            <h1>Pero</h1>
+            <h2>Minecraft Plugin &amp; Server Developer</h2>
+            <p>Building custom, optimized, and immersive Minecraft experiences from the ground up — from modular Skyblock cores to full-scale Hypixel-style networks.</p>
+            <a href="#projects" class="mc-btn">View My Work</a>
+        </header>
+
+        <section id="about" class="container">
+            <h2 class="section-title">About Me</h2>
+            <div class="about-content">
+                <p>Hey there! I'm <span class="highlight">Pero</span>. I specialize in designing robust backend systems, engaging gameplay loops, and highly optimized server environments within the Minecraft ecosystem. My focus spans Hypixel-style remakes, custom Skyblock engines, mini-MMO survival mechanics, and production-ready plugin architecture.</p>
+                <p>With <span class="highlight">3+ years</span> of deep Minecraft development experience and <span class="highlight">1+ years</span> of broader software engineering (Java, Python, HTML), I deliver end-to-end solutions — from intricate YAML configurations and modular plugin ecosystems to professional Linux VPS, Pterodactyl deployments, and Fabric modding.</p>
+
+                <div class="stats-grid">
+                    <div class="stat-box"><div class="stat-num">3+</div><div class="stat-label">Years Experience</div></div>
+                    <div class="stat-box"><div class="stat-num">80+</div><div class="stat-label">Projects Completed</div></div>
+                    <div class="stat-box"><div class="stat-num">50+</div><div class="stat-label">Servers Developed</div></div>
+                    <div class="stat-box"><div class="stat-num">30+</div><div class="stat-label">Plugins Developed</div></div>
+                    <div class="stat-box"><div class="stat-num">10+</div><div class="stat-label">Networks Built</div></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="skills" class="container">
+            <h2 class="section-title">Technical Skills</h2>
+            <p style="text-align:center; margin-bottom:2rem;">1+ Years General Coding Experience • 3+ Years Minecraft Development</p>
+            <div class="skills-grid">
+                <div class="skill-tag">Java</div>
+                <div class="skill-tag">Python</div>
+                <div class="skill-tag">HTML / CSS</div>
+                <div class="skill-tag">Spigot API</div>
+                <div class="skill-tag">Paper API</div>
+                <div class="skill-tag">Fabric API</div>
+                <div class="skill-tag">Plugin Development</div>
+                <div class="skill-tag">Server Optimization</div>
+                <div class="skill-tag">Config Design (YAML)</div>
+                <div class="skill-tag">Pterodactyl Panel</div>
+                <div class="skill-tag">Linux VPS</div>
+                <div class="skill-tag">Network Architecture</div>
+                <div class="skill-tag">Custom Mechanics</div>
+                <div class="skill-tag">Hypixel-style Systems</div>
+                <div class="skill-tag">Modular Plugin Design</div>
+                <div class="skill-tag">Auction / Economy Systems</div>
+            </div>
+        </section>
+
+        <section id="projects" class="container">
+            <h2 class="section-title">Featured Projects</h2>
+            <p style="text-align:center;">Click any project to open its channel with full details.</p>
+            <div class="filters" id="filters"></div>
+            <div class="projects-grid" id="projectsGrid"></div>
+        </section>
+
+        <section id="demo" class="container">
+            <h2 class="section-title">Demo &amp; Test</h2>
+            <p style="text-align:center;">Want to try one of my cores before committing? Demo versions are available for the projects below. Contact me to get access.</p>
+            <div class="demo-grid" id="demoGrid"></div>
+        </section>
+
+        <section id="contact">
+            <div class="container">
+                <h2 class="section-title">Let's Connect</h2>
+                <p>Looking for a developer for your next large-scale network or need custom plugins and cores? Reach out — I'm available for commissions and long-term collaborations.</p>
+                <div class="contact-links">
+                    <a href="#contact" class="contact-card" id="discordCard" title="Click to copy">Discord: zapnapxd_64007</a>
+                    <a href="https://github.com/Pero-Gamer-Dev" target="_blank" rel="noopener" class="contact-card">GitHub: /Pero-Gamer-Dev</a>
+                    <a href="mailto:peroperogamer172@gmail.com" class="contact-card">Email: peroperogamer172@gmail.com</a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ============ PROJECT CHANNEL VIEW ============ -->
+    <div id="view-project">
+        <div class="channel-layout">
+            <aside class="sidebar" id="sidebar"></aside>
+            <main class="channel-main" id="channelMain"></main>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Pero. All rights reserved.</p>
+        <p>Made with <span>❤️</span> by Pero</p>
+    </footer>
+
+    <script>
+        /* =====================================================
+           PROJECT DATA
+           To add a project: copy one block, give it a new slug,
+           and it will appear on the home grid AND get its own
+           channel page automatically.
+
+           category: 'plugin' | 'core' | 'network'
+           status:   'completed' | 'premium' | 'beta'
+           accent:   any color for the card / page
+           ===================================================== */
+        const GREEN = '#55ff55', DIAMOND = '#55ffff', GOLD = '#ffaa00';
+
+        const PROJECTS = [
+            {
+                slug: 'sb-core', name: 'Skyblock Core (SB-CORE)', category: 'core', status: 'premium',
+                statusText: 'Premium / Buyable Plugin', accent: DIAMOND,
+                tagline: 'Hypixel-inspired Skyblock engine built as a modular plugin ecosystem.',
+                desc: 'A production-grade, Hypixel-inspired Skyblock engine built as a modular ecosystem of interconnected plugins rather than a single monolithic file. It serves as a unified profiles, economy, and mechanics hub powering multiple live networks.',
+                features: ['Custom player profiles & island systems', 'Economy, minions, crafting & collections', 'Custom items, weapons & ability framework', 'Powers Peropixel Network and other Skyblock servers'],
+                tech: ['Java', 'Spigot / Paper API', 'YAML configs', 'Modular design'],
+                links: []
+            },
+            {
+                slug: 'peroah', name: 'PeroAH', category: 'plugin', status: 'premium',
+                statusText: 'Premium Plugin • v1.0.0', accent: DIAMOND,
+                tagline: 'Professional Auction House + BidWar plugin for high-traffic servers.',
+                desc: 'Professional Auction House + BidWar plugin designed for high-traffic servers. Features a complete listing system, real-time bidding wars, mail claiming, search, admin tools, and Vault integration.',
+                features: ['Full Auction House with sell / buy / search', 'BidWar system with live bidding events', 'Player mail & claim system', 'Extensive admin controls & permissions', 'Vault economy integration'],
+                tech: ['Java', 'Spigot / Paper API', 'Vault'],
+                links: [{ label: 'View on GitHub →', url: 'https://github.com/Pero-Gamer-Dev/PeroAH' }]
+            },
+            {
+                slug: 'lava-core', name: 'Lava Core', category: 'core', status: 'beta',
+                statusText: 'Core • v1.0.1-BETA', accent: DIAMOND,
+                tagline: 'Custom high-performance 1.21.4 server core built on Fabric Loom and mixins.',
+                desc: 'Custom high-performance server core (1.21.4) built with Fabric Loom and mixin architecture. Provides optimized bridging, player handling, and foundation services for modern Minecraft networks.',
+                features: ['1.21.4 Fabric-based core', 'Advanced player & server bridging', 'Performance-focused architecture', 'BETA release for production testing'],
+                tech: ['Java', 'Fabric Loom', 'Mixins', 'Minecraft 1.21.4'],
+                links: [{ label: 'View on GitHub →', url: 'https://github.com/Pero-Gamer-Dev/Lava-core' }]
+            },
+            {
+                slug: 'memoryheist', name: 'MemoryHeist', category: 'plugin', status: 'premium',
+                statusText: 'Premium / Buyable Plugin', accent: DIAMOND,
+                tagline: 'Event-driven mini-game about collecting and stealing memory fragments.',
+                desc: 'An intense, event-driven mini-game where players compete to collect and steal memory fragments under time pressure. Fully configurable rulesets and dynamic in-game events.',
+                features: ['Memory collection & stealing mechanics', 'Dynamic event system', 'Configurable timers & scoring'],
+                tech: ['Java', 'Spigot / Paper API', 'YAML configs'],
+                links: []
+            },
+            {
+                slug: 'crackskyblock', name: 'CrackSkyblock', category: 'plugin', status: 'completed',
+                statusText: 'Released', accent: GREEN,
+                tagline: 'Fan-made Hypixel Skyblock remake plugin.',
+                desc: 'A fan-made Hypixel Skyblock remake plugin, available to download on Modrinth.',
+                features: ['Hypixel Skyblock-inspired gameplay', 'Plugin-based, easy to add to your server', 'Published on Modrinth'],
+                tech: ['Java', 'Spigot / Paper API'],
+                links: [{ label: 'View on Modrinth →', url: 'https://modrinth.com/plugin/crackskyblock' }]
+            },
+            {
+                slug: 'op-titles', name: 'OP Titles', category: 'plugin', status: 'completed',
+                statusText: 'Released', accent: GREEN,
+                tagline: 'Highly customizable title plugin with triggers and timers.',
+                desc: 'Feature-rich and highly customizable title plugin engineered to capture player attention with advanced formatting, triggers, and automated timing systems.',
+                features: ['Extensive configuration options', 'Advanced formatting & color support', 'Custom triggers & automated timers'],
+                tech: ['Java', 'Spigot / Paper API', 'YAML configs'],
+                links: [{ label: 'View on Modrinth →', url: 'https://modrinth.com/plugin/op-titles' }]
+            },
+
+            /* ---------- Networks ---------- */
+            {
+                slug: 'crackpixel', name: 'Crackpixel', category: 'network', status: 'completed',
+                statusText: 'Status: Completed', accent: GREEN,
+                tagline: 'Large-scale Hypixel remake: Housing, BedWars, Duels and Skyblock.',
+                desc: 'Large-scale Hypixel remake network featuring Housing, Ranked BedWars, classic BedWars, Duels, and a full custom Skyblock mode. Development is complete.',
+                features: ['Housing system', 'Ranked BedWars & classic BedWars', 'Duels', 'Crackpixel Skyblock'],
+                tech: ['Java', 'Network architecture', 'Hypixel-style systems'],
+                links: []
+            },
+            {
+                slug: 'zenithmc', name: 'ZenithMc', category: 'network', status: 'completed',
+                statusText: 'Status: Completed', accent: GREEN,
+                tagline: 'Multi-mode network: custom Survival, Lifesteal and BedWars.',
+                desc: 'Multi-mode network offering Survival, Lifesteal, and BedWars. Includes a rich custom Survival experience with mini-MMO style mechanics and unique progression systems. Development is complete.',
+                features: ['Custom Survival (mini-MMO mechanics)', 'Lifesteal mode', 'BedWars'],
+                tech: ['Java', 'Custom mechanics', 'Network architecture'],
+                links: []
+            },
+            {
+                slug: 'denpixel', name: 'Denpixel', category: 'core', status: 'completed',
+                statusText: 'Status: Completed', accent: GREEN,
+                tagline: 'Stable, optimized SkyBlock Core built to support large player counts.',
+                desc: 'Denpixel-Skyblock is a clean, optimized SkyBlock Core designed to handle large player counts, many parallel systems (items, mobs, skills) and fast development of future SkyBlock features.',
+                features: [
+                    'Player data system: efficient serialization, async loading, clean user linking',
+                    'SkyBlock leveling system: XP sources, level progression, reward hooks',
+                    'Custom items & stats framework (SItem) with lore, enchants and stats',
+                    'Pets system: storage, leveling and stat boosts',
+                    'NPC & dialogue engine: click listeners, interaction protection, scripting',
+                    'Modular structure for collections, skills, slayers and more',
+                    'Future goals: The Garden, The Catacombs, improved Mining, calendar events'
+                ],
+                tech: ['Java', 'Modular architecture', 'Maven'],
+                links: [{ label: 'View on GitHub →', url: 'https://github.com/Pero-Gamer-Dev/Denpixel' }]
+            },
+            {
+                slug: 'hydropixel', name: 'Hydropixel', category: 'core', status: 'completed',
+                statusText: 'Minestom • Skyblock', accent: DIAMOND,
+                tagline: 'High-fidelity, high-performance Skyblock implementation for Minestom.',
+                desc: 'Hydropixel is a high-fidelity, high-performance Skyblock implementation for Minestom. It aims to replicate and enhance the core mechanics of modern Skyblock servers with a modular, scalable architecture.',
+                features: ['Built on Minestom for high performance', 'Replicates and enhances core Skyblock mechanics', 'Modular, scalable architecture'],
+                tech: ['Java', 'Minestom'],
+                links: [{ label: 'View on GitHub →', url: 'https://github.com/Pero-Gamer-Dev/Hydropixel' }]
+            },
+            {
+                slug: 'furypixel', name: 'FuryPixel', category: 'network', status: 'completed',
+                statusText: 'Status: Completed', accent: GREEN,
+                tagline: 'Hypixel remake Skyblock network.',
+                desc: 'Fully delivered Hypixel remake Skyblock network with complete backend systems, custom gameplay, and long-term maintainability.',
+                features: ['Hypixel-style Skyblock gameplay', 'Complete backend systems', 'Delivered for long-term maintainability'],
+                tech: ['Java', 'Network architecture'],
+                links: []
+            },
+            {
+                slug: 'bloxpixel', name: 'Bloxpixel', category: 'network', status: 'completed',
+                statusText: 'Status: Completed', accent: GREEN,
+                tagline: 'Hypixel remake Skyblock network.',
+                desc: 'Fully delivered Hypixel remake Skyblock network with complete backend systems, custom gameplay, and long-term maintainability.',
+                features: ['Hypixel-style Skyblock gameplay', 'Complete backend systems', 'Delivered for long-term maintainability'],
+                tech: ['Java', 'Network architecture'],
+                links: []
+            },
+            {
+                slug: 'nexora', name: 'Nexora Network', category: 'network', status: 'completed',
+                statusText: 'Status: Completed', accent: GREEN,
+                tagline: 'Full Hypixel-style remake server.',
+                desc: 'A full Hypixel-style remake server, delivered with complete backend systems and custom gameplay.',
+                features: ['Hypixel-style game modes', 'Complete backend systems', 'Delivered for long-term maintainability'],
+                tech: ['Java', 'Network architecture'],
+                links: []
+            },
+            {
+                slug: 'peropixel', name: 'Peropixel Network', category: 'network', status: 'completed',
+                statusText: 'Status: Completed', accent: GREEN,
+                tagline: 'Skyblock network powered by SB-CORE.',
+                desc: 'A Skyblock network powered by my SB-CORE engine, showing the modular core running in production.',
+                features: ['Powered by SB-CORE', 'Custom profiles, economy & minions', 'Production Skyblock gameplay'],
+                tech: ['Java', 'SB-CORE'],
+                links: [],
+                related: 'sb-core'
+            }
+        ];
+
+        const CATEGORIES = [
+            { id: 'all', label: 'All' },
+            { id: 'network', label: 'Networks' },
+            { id: 'plugin', label: 'Plugins' },
+            { id: 'core', label: 'Cores' }
+        ];
+        const CAT_NAMES = { network: 'Networks', plugin: 'Plugins', core: 'Cores' };
+
+        /* Projects that have a demo version. Add a slug here to list it in "Demo & Test". */
+        const DEMOS = [
+            { slug: 'sb-core', label: 'Peropixel SB-Core' },
+            { slug: 'denpixel', label: 'Denpixel' },
+            { slug: 'hydropixel', label: 'Hydropixel' }
+        ];
+        const demoFor = (slug) => DEMOS.find(d => d.slug === slug);
+
+        const $ = (id) => document.getElementById(id);
+        const bySlug = (s) => PROJECTS.find(p => p.slug === s);
+        const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+        /* ---------- Home: filters + cards ---------- */
+        let currentFilter = 'all';
+
+        function renderFilters() {
+            $('filters').innerHTML = CATEGORIES.map(c =>
+                `<button class="filter-btn ${c.id === currentFilter ? 'active' : ''}" data-cat="${c.id}">${c.label}</button>`
+            ).join('');
+        }
+
+        function renderCards() {
+            const list = PROJECTS.filter(p => currentFilter === 'all' || p.category === currentFilter);
+            $('projectsGrid').innerHTML = list.map(p => `
+                <a class="project-card" href="#/project/${p.slug}" style="--accent:${p.accent}">
+                    <h3>${esc(p.name)}</h3>
+                    <p class="tagline">${esc(p.tagline)}</p>
+                    <div class="card-foot">
+                        <span class="status ${p.status}">${esc(p.statusText)}</span>
+                        <span class="view-more">View more →</span>
+                    </div>
+                </a>`).join('');
+        }
+
+        $('filters').addEventListener('click', (e) => {
+            const btn = e.target.closest('.filter-btn');
+            if (!btn) return;
+            currentFilter = btn.dataset.cat;
+            renderFilters();
+            renderCards();
+        });
+
+        /* ---------- Demo & Test section ---------- */
+        function renderDemos() {
+            $('demoGrid').innerHTML = DEMOS.map(d => {
+                const p = bySlug(d.slug);
+                if (!p) return '';
+                return `
+                <div class="demo-card" style="--accent:${p.accent}">
+                    <h3>${esc(d.label)}</h3>
+                    <span class="demo-badge">Demo available</span>
+                    <p>${esc(p.tagline)}</p>
+                    <div class="demo-actions">
+                        <a class="link-btn" href="#/project/${p.slug}">Details</a>
+                        <a class="link-btn" href="#contact">Contact me</a>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        /* ---------- Project channel page ---------- */
+        function renderProject(slug) {
+            const p = bySlug(slug);
+            if (!p) { location.hash = '#projects'; return; }
+
+            // Sidebar: channels grouped by category
+            let side = `<a class="back" href="#projects">← Back to projects</a><div class="channels">`;
+            ['network', 'plugin', 'core'].forEach(cat => {
+                const items = PROJECTS.filter(x => x.category === cat);
+                if (!items.length) return;
+                side += `<div class="cat-label">${CAT_NAMES[cat]}</div>`;
+                side += items.map(x =>
+                    `<a class="channel ${x.slug === slug ? 'active' : ''}" href="#/project/${x.slug}">${esc(x.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''))}</a>`
+                ).join('');
+            });
+            side += `</div>`;
+            $('sidebar').innerHTML = side;
+
+            // Prev / next
+            const i = PROJECTS.indexOf(p);
+            const prev = PROJECTS[(i - 1 + PROJECTS.length) % PROJECTS.length];
+            const next = PROJECTS[(i + 1) % PROJECTS.length];
+
+            const related = p.related ? bySlug(p.related) : null;
+            const linksHtml = p.links.length
+                ? p.links.map(l => `<a class="link-btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')
+                : `<p class="no-links">No public link — this one is a private or commission project. Contact me for details.</p>`;
+
+            $('channelMain').style.setProperty('--accent', p.accent);
+            $('channelMain').innerHTML = `
+                <div class="ch-head">
+                    <div class="ch-crumb">projects / ${CAT_NAMES[p.category].toLowerCase()} / ${esc(p.slug)}</div>
+                    <h1>${esc(p.name)}</h1>
+                    <span class="status ${p.status}">${esc(p.statusText)}</span>
+                </div>
+                <div class="ch-grid">
+                    <div>
+                        <div class="panel"><h3>Overview</h3><p class="ch-lead">${esc(p.desc)}</p></div>
+                        <div class="panel"><h3>Key Features</h3><ul>${p.features.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>
+                        ${related ? `<div class="panel"><h3>Related</h3><p>Powered by <a href="#/project/${related.slug}">${esc(related.name)}</a>.</p></div>` : ''}
+                    </div>
+                    <div>
+                        <div class="panel"><h3>Tech</h3><div class="tech-list">${p.tech.map(t => `<span>${esc(t)}</span>`).join('')}</div></div>
+                        <div class="panel"><h3>Links</h3><div class="link-list">${linksHtml}</div></div>
+                        ${demoFor(p.slug) ? `<div class="panel"><h3>Demo</h3><p>A demo version is available. Contact me to get access.</p><div class="link-list"><a class="link-btn" href="#contact">Contact me</a></div></div>` : ''}
+                    </div>
+                </div>
+                <div class="ch-nav">
+                    <a class="mc-btn" href="#/project/${prev.slug}">← ${esc(prev.name)}</a>
+                    <a class="mc-btn" href="#/project/${next.slug}">${esc(next.name)} →</a>
+                </div>`;
+
+            document.title = `${p.name} | Pero`;
+            window.scrollTo(0, 0);
+        }
+
+        /* ---------- Router ---------- */
+        function route() {
+            const hash = location.hash;
+            $('navLinks').classList.remove('open');
+            $('menuBtn').setAttribute('aria-expanded', 'false');
+
+            if (hash.startsWith('#/project/')) {
+                document.body.classList.add('in-project');
+                renderProject(decodeURIComponent(hash.slice('#/project/'.length)));
+            } else {
+                const wasProject = document.body.classList.contains('in-project');
+                document.body.classList.remove('in-project');
+                document.title = 'Pero | Minecraft Developer';
+                const id = hash.slice(1);
+                const target = id && document.getElementById(id);
+                if (target) {
+                    // jump instantly when coming back from a project page
+                    target.scrollIntoView({ behavior: wasProject ? 'auto' : 'smooth' });
+                } else if (wasProject) {
+                    window.scrollTo(0, 0);
+                }
+            }
+        }
+
+        window.addEventListener('hashchange', route);
+
+        /* ---------- Mobile menu ---------- */
+        $('menuBtn').addEventListener('click', () => {
+            const open = $('navLinks').classList.toggle('open');
+            $('menuBtn').setAttribute('aria-expanded', String(open));
+        });
+
+        /* ---------- Copy Discord name ---------- */
+        $('discordCard').addEventListener('click', (e) => {
+            e.preventDefault();
+            const name = 'zapnapxd_64007';
+            const done = () => {
+                const el = $('discordCard');
+                el.textContent = 'Copied: ' + name;
+                setTimeout(() => { el.textContent = 'Discord: ' + name; }, 1800);
+            };
+            if (navigator.clipboard) navigator.clipboard.writeText(name).then(done, done);
+            else done();
+        });
+
+        /* ---------- Init ---------- */
+        renderFilters();
+        renderCards();
+        renderDemos();
+        route();
+    </script>
+</body>
+</html>
